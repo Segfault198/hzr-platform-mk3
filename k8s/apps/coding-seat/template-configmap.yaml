@@ -164,7 +164,7 @@ data:
                 - name: grok-auth
                   mountPath: /home/crucible/.grok/auth.json
                   subPath: auth.json
-                  readOnly: true
+                  readOnly: false
               livenessProbe:
                 exec:
                   command: ["test", "-f", "/tmp/runner.alive"]
