@@ -4,3 +4,4 @@ resources:
   - sites-source.yaml
   - longhorn-probe
   - coding-seat
+  - foundry-scratch

@@ -1,0 +1,37 @@
+# Select forgejo. Allow HTTP from foundry and coding-seat only.
+# Egress is DNS to kube-system only (no WAN at runtime).
+# Talos default CNI (Flannel) does not enforce NetworkPolicy; this is
+# ready for a policy CNI and documents the intended boundary.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: forgejo
+  namespace: foundry
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: forgejo
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: foundry
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: coding-seat
+      ports:
+        - protocol: TCP
+          port: 3000
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

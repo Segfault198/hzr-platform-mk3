@@ -1,0 +1,13 @@
+# Scratch git is source diffs + job branches. Start at 2Gi; expand later.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-data
+  namespace: foundry
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn-lab
+  resources:
+    requests:
+      storage: 2Gi

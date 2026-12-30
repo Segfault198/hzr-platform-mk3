@@ -1,0 +1,10 @@
+# Adopt the existing foundry namespace (kubectl-applied from foundry-foreman).
+# Same name and PSA baseline labels. Do not create a second foundry.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: foundry
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: baseline
+    pod-security.kubernetes.io/warn: baseline

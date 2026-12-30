@@ -1,0 +1,17 @@
+# ClusterIP only. No Ingress, no IngressRoute, no SSH.
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgejo
+  namespace: foundry
+  labels:
+    app.kubernetes.io/name: forgejo
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: forgejo
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      protocol: TCP

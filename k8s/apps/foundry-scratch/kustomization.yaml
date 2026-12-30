@@ -1,0 +1,10 @@
+# Forgejo scratch git. ClusterIP only. Raw Deployment, not the Helm chart
+# (chart pulls in extra services; SQLite on one PVC is enough).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - pvc.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
