@@ -109,7 +109,7 @@ data:
             kubernetes.io/hostname: hzr-w-2
           containers:
             - name: runner
-              image: ghcr.io/segfault198/crucible@sha256:faa456f7f613cbd9b21a5a770d35c195512cab348152624002874fdb432fe416
+              image: ghcr.io/segfault198/crucible@sha256:ff23fe274269f8d16ce9ada222270425ee01a3a09b3d1226da982b559a82886d
               command: ["/usr/local/bin/crucible-runner"]
               env:
                 - name: TASK_ID
