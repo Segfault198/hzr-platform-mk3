@@ -228,11 +228,10 @@ data:
             kubernetes.io/hostname: hzr-w-2
           containers:
             - name: runner
-              # TODO: pin to the GHCR digest once transport images/checker/ builds
-              # and publishes foundry-checker-python (Foreman spec §20.1).
+              # Pinned 2026-12-31 from transport master 8044555.
               # Claimer replaces this with payload.toolchain_image when supplied.
               # Runs the image's own checker entrypoint.
-              image: ghcr.io/segfault198/foundry-checker-python:unpublished
+              image: ghcr.io/segfault198/foundry-checker-python@sha256:4c5631919d98befaca31e6f3d4a18d89683c7145018a9bd08ee1687d730b5b8d
               securityContext:
                 runAsNonRoot: true
                 runAsUser: 1000
