@@ -212,6 +212,7 @@ data:
       namespace: coding-seat
       labels:
         app.kubernetes.io/component: checker
+        foundry.hzr/lane: checker
         hzr.io/kind: checker
         hzr.io/type: checker
     spec:
@@ -222,6 +223,7 @@ data:
         metadata:
           labels:
             app.kubernetes.io/component: checker
+            foundry.hzr/lane: checker
             hzr.io/kind: checker
             hzr.io/type: checker
         spec:
@@ -263,12 +265,19 @@ data:
                   value: ""
                 - name: GIT_SHA
                   value: ""
-                - name: CHECK_CMDS_JSON
-                  value: "[]"
-                - name: PROPOSITIONS_JSON
-                  value: "[]"
-                - name: GIT_SCRATCH_TOKEN_FILE
-                  value: "/var/run/secrets/forgejo-checker/token"
+                - name: JOB_BRANCH
+                  value: ""
+                - name: TOOLCHAIN
+                  value: "checker-python"
+                - name: GIT_SCRATCH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: checker-job-TASKID
+                      key: git-scratch-token
+                - name: CHECK_CMDS_FILE
+                  value: "/job/check-cmds.json"
+                - name: PROPOSITIONS_FILE
+                  value: "/job/propositions.json"
                 - name: WORK_DIR
                   value: "/work"
               resources:
@@ -283,18 +292,25 @@ data:
                   mountPath: /work
                 - name: tmp
                   mountPath: /tmp
-                - name: forgejo-checker
-                  mountPath: /var/run/secrets/forgejo-checker
+                - name: job-secret
+                  mountPath: /job/check-cmds.json
+                  subPath: check-cmds.json
+                  readOnly: true
+                - name: job-secret
+                  mountPath: /job/propositions.json
+                  subPath: propositions.json
                   readOnly: true
           volumes:
             - name: work
               emptyDir: {}
             - name: tmp
               emptyDir: {}
-            - name: forgejo-checker
+            - name: job-secret
               secret:
-                secretName: forgejo-checker-token
+                secretName: checker-job-TASKID
                 defaultMode: 288
                 items:
-                  - key: token
-                    path: token
+                  - key: check-cmds.json
+                    path: check-cmds.json
+                  - key: propositions.json
+                    path: propositions.json
