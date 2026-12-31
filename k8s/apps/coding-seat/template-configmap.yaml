@@ -109,7 +109,7 @@ data:
             kubernetes.io/hostname: hzr-w-2
           containers:
             - name: runner
-              image: ghcr.io/segfault198/crucible@sha256:fec2e3a2c0af85fb7e64d6262a323966f60253abbd313e0dc1b20a852960b704
+              image: ghcr.io/segfault198/crucible@sha256:faa456f7f613cbd9b21a5a770d35c195512cab348152624002874fdb432fe416
               command: ["/usr/local/bin/crucible-runner"]
               env:
                 - name: TASK_ID
@@ -118,8 +118,12 @@ data:
                   value: "handoff"
                 - name: MOUTH
                   value: "grok"
+                - name: SOURCE_GIT_URL
+                  value: "https://github.com/Segfault198/transport.git"
                 - name: GIT_URL
-                  value: "https://github.com/Segfault198/hzr-platform-mk3.git"
+                  value: "https://github.com/Segfault198/transport.git"
+                - name: SCRATCH_GIT_URL
+                  value: "http://forgejo.foundry.svc:3000/scratch/transport.git"
                 - name: JOB_BRANCH
                   value: "job/TASKID"
                 - name: TARGET_REF
@@ -140,6 +144,16 @@ data:
                   value: "/job/inject/answer.md"
                 - name: GIT_PUSH
                   value: "1"
+                - name: GIT_SOURCE_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: crucible-job-TASKID
+                      key: git-source-token
+                - name: GIT_SCRATCH_TOKEN
+                  valueFrom:
+                    secretKeyRef:
+                      name: crucible-job-TASKID
+                      key: git-scratch-token
                 - name: GIT_TOKEN
                   valueFrom:
                     secretKeyRef:
