@@ -14,6 +14,7 @@
 #     foundry/forgejo-crucible-token
 #     coding-seat/forgejo-crucible-token   (crucible Jobs run here)
 #     foundry/forgejo-checker-token
+#     coding-seat/forgejo-checker-token    (checker Jobs run here)
 #
 # The operator may later copy the foreman admin token into 1Password.
 # Choose the item name yourself. This script does not read or write 1Password.
@@ -213,8 +214,9 @@ write_secret "$NS" forgejo-checker-token checker "$WORKDIR/checker.token"
 
 if kubectl get namespace coding-seat >/dev/null 2>&1; then
   write_secret coding-seat forgejo-crucible-token crucible "$WORKDIR/crucible.token"
+  write_secret coding-seat forgejo-checker-token checker "$WORKDIR/checker.token"
 else
-  echo "namespace coding-seat not found; crucible token stored only in $NS" >&2
+  echo "namespace coding-seat not found; crucible and checker tokens stored only in $NS" >&2
 fi
 
 echo "bootstrap complete"
