@@ -70,6 +70,7 @@ for s in forgejo-foreman-token forgejo-crucible-token forgejo-checker-token; do
 done
 if kubectl get namespace coding-seat >/dev/null 2>&1; then
   kubectl -n coding-seat get secret forgejo-crucible-token >/dev/null || fail "missing secret coding-seat/forgejo-crucible-token"
+  kubectl -n coding-seat get secret forgejo-checker-token >/dev/null || fail "missing secret coding-seat/forgejo-checker-token"
 fi
 pass "token secrets exist"
 

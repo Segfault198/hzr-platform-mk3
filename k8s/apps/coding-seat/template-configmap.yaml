@@ -190,3 +190,98 @@ data:
                 items:
                   - key: auth.json
                     path: auth.json
+  type-checker.yaml: |
+    apiVersion: batch/v1
+    kind: Job
+    metadata:
+      name: checker-TASKID
+      namespace: coding-seat
+      labels:
+        app.kubernetes.io/component: checker
+        hzr.io/kind: checker
+        hzr.io/type: checker
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 900
+      ttlSecondsAfterFinished: 600
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/component: checker
+            hzr.io/kind: checker
+            hzr.io/type: checker
+        spec:
+          restartPolicy: Never
+          serviceAccountName: crucible
+          automountServiceAccountToken: false
+          enableServiceLinks: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          imagePullSecrets:
+            - name: ghcr-pull
+          nodeSelector:
+            kubernetes.io/hostname: hzr-w-2
+          containers:
+            - name: runner
+              # TODO: pin to the GHCR digest once transport images/checker/ builds
+              # and publishes foundry-checker-python (Foreman spec §20.1).
+              # Claimer replaces this with payload.toolchain_image when supplied.
+              # Runs the image's own checker entrypoint.
+              image: ghcr.io/segfault198/foundry-checker-python:unpublished
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+              env:
+                - name: TASK_ID
+                  value: "TASKID"
+                - name: CRUCIBLE_TYPE
+                  value: "checker"
+                - name: GIT_PUSH
+                  value: "0"
+                - name: SCRATCH_GIT_URL
+                  value: ""
+                - name: GIT_SHA
+                  value: ""
+                - name: CHECK_CMDS_JSON
+                  value: "[]"
+                - name: PROPOSITIONS_JSON
+                  value: "[]"
+                - name: GIT_SCRATCH_TOKEN_FILE
+                  value: "/var/run/secrets/forgejo-checker/token"
+                - name: WORK_DIR
+                  value: "/work"
+              resources:
+                requests:
+                  cpu: "100m"
+                  memory: "256Mi"
+                limits:
+                  cpu: "1"
+                  memory: "1Gi"
+              volumeMounts:
+                - name: work
+                  mountPath: /work
+                - name: tmp
+                  mountPath: /tmp
+                - name: forgejo-checker
+                  mountPath: /var/run/secrets/forgejo-checker
+                  readOnly: true
+          volumes:
+            - name: work
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: forgejo-checker
+              secret:
+                secretName: forgejo-checker-token
+                defaultMode: 288
+                items:
+                  - key: token
+                    path: token

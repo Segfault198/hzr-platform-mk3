@@ -6,3 +6,4 @@ resources:
   - serviceaccount.yaml
   - limitrange.yaml
   - template-configmap.yaml
+  - checker-networkpolicy.yaml

@@ -1,0 +1,39 @@
+# Checker pods: no ingress. Egress only to Forgejo and DNS (no WAN).
+# Talos default CNI (Flannel) does not enforce NetworkPolicy; this is
+# ready for a policy CNI and documents the intended boundary.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: checker
+  namespace: coding-seat
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: checker
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: foundry
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: forgejo
+      ports:
+        - protocol: TCP
+          port: 3000
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
